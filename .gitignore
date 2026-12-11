@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+app_profile/
+config.json
+*.log
+preview.png
+game_preview.png
+driver/pkg/
+driver/*.cat

@@ -1,0 +1,32 @@
+; WinUSB binding for the AX206-compatible "USB-Display" mini screen (VID_1908 PID_0102)
+[Version]
+Signature   = "$Windows NT$"
+Class       = USBDevice
+ClassGUID   = {88BAE032-5A81-49f0-BC3D-A4FF138216D6}
+Provider    = %ProviderName%
+CatalogFile = usb_display_winusb.cat
+DriverVer   = 12/11/2026,1.0.0.0
+
+[Manufacturer]
+%ProviderName% = Standard, NTamd64
+
+[Standard.NTamd64]
+%DeviceName% = USB_Install, USB\VID_1908&PID_0102
+
+[USB_Install]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[USB_Install.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[USB_Install.HW]
+AddReg = Dev_AddReg
+
+[Dev_AddReg]
+HKR,,DeviceInterfaceGUIDs,0x10000,"{5A6F2B1C-3D4E-4F50-8A91-B2C3D4E5F607}"
+
+[Strings]
+ProviderName = "USBTempDisplay"
+DeviceName   = "USB-Display (AX206 LCD, WinUSB)"
