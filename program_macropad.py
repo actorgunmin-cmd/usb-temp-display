@@ -1,6 +1,6 @@
 """Program a CH57x macro pad (USB 1189:8890, "MINI KeyBoard") so its keys send the mode hotkeys.
 
-Default: key 1 -> Ctrl+Alt+1 (mode 1), key 2 -> Ctrl+Alt+2 (mode 2)
+Default: key 1 -> Ctrl+Alt+1 (mode 1), key 2 -> Ctrl+Alt+2 (mode 2), key 3 -> Ctrl+Alt+3 (mode 3)
 
     python program_macropad.py                       # default bindings above
     python program_macropad.py 1=ctrl+alt+1 2=ctrl+alt+2 3=ctrl+alt+3
@@ -77,7 +77,7 @@ def bind(h, key_id, spec, layer=0):
 
 
 def main(argv):
-    bindings = argv or ["1=ctrl+alt+1", "2=ctrl+alt+2"]
+    bindings = argv or ["1=ctrl+alt+1", "2=ctrl+alt+2", "3=ctrl+alt+3"]
     h = open_vendor_iface()
     try:
         for b in bindings:

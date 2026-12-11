@@ -1,20 +1,48 @@
 {
+  "theme": "foundry",
   "language": "ko",
   "hotkey": "ctrl+alt",
   "start_mode": "1",
   "backlight": 7,
   "sensor_url": "http://127.0.0.1:8085/data.json",
   "modes": {
-    "1": { "type": "temp" },
-    "2": { "type": "window", "title": "" },
+    "1": {
+      "type": "temp"
+    },
+    "2": {
+      "type": "window",
+      "title": ""
+    },
     "3": {
+      "type": "agents",
+      "url": "http://127.0.0.1:3377",
+      "server_dir": "C:\\path\\to\\foundry-god",
+      "server_cmd": [
+        "node",
+        "server.js"
+      ],
+      "rows": 5
+    },
+    "4": {
       "type": "app",
       "url": "http://127.0.0.1:3000",
       "server_dir": "C:\\path\\to\\my-web-game",
-      "server_cmd": ["node", "server.js"],
-      "size": [960, 671],
-      "pos": [-4000, 0]
+      "server_cmd": [
+        "node",
+        "server.js"
+      ],
+      "size": [
+        960,
+        671
+      ],
+      "pos": [
+        -4000,
+        0
+      ]
     },
-    "4": { "type": "image", "path": "C:\\path\\to\\picture.png" }
+    "5": {
+      "type": "image",
+      "path": "C:\\path\\to\\picture.png"
+    }
   }
 }

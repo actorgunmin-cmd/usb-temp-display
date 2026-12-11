@@ -2,9 +2,10 @@
 
 AIDA64 없이, 알리·쿠팡에서 파는 **3.5인치 USB 미니 화면(PC 온도계 / 케이스 보조 화면)** 에
 CPU·GPU 온도, 부하, RAM, SSD 온도를 띄워 주는 **무료 오픈소스 프로그램**입니다.
-매크로 키 하나로 **게임 화면이나 다른 창**으로 바꿔 볼 수도 있어요.
+매크로 키 하나로 **게임 화면이나 다른 창**, 그리고 내 PC에서 돌아가는 **AI 에이전트 관제탑**으로 바꿔 볼 수도 있어요.
+화면 디자인은 [FOUNDRY GOD](https://github.com/actorgunmin-cmd/foundry-god) 의 디자인 시스템(브래스 프레임·픽셀 폰트·상태 아이콘)을 그대로 씁니다.
 
-<p align="center"><img src="docs/screenshot-temp.png" width="480" alt="온도 화면"></p>
+<p align="center"><img src="docs/screenshot-temp.png" width="400" alt="온도 화면"> <img src="docs/screenshot-agents.png" width="400" alt="에이전트 관제탑"></p>
 
 > English summary at the bottom.
 
@@ -42,6 +43,7 @@ CPU·GPU 온도, 부하, RAM, SSD 온도를 띄워 주는 **무료 오픈소스 
 |---|---|
 | **Ctrl+Alt+1** | 온도 |
 | **Ctrl+Alt+2** | 단축키를 누른 순간 **맨 앞에 있던 창** (게임 등) |
+| **Ctrl+Alt+3** | AI 에이전트 관제탑 (`agents` 모드를 설정했을 때, 아래 표 참고) |
 
 `config.json` 을 고쳐서 모드를 바꾸거나 추가할 수 있어요 (예시는 [`config.example.json`](config.example.json)):
 
@@ -50,9 +52,10 @@ CPU·GPU 온도, 부하, RAM, SSD 온도를 띄워 주는 **무료 오픈소스 
 | `temp` | 온도 대시보드 | — |
 | `window` | 창 미러링 | `title`: 비우면 누를 때의 활성 창, 적으면 제목에 그 글자가 들어간 창 |
 | `app` | 웹 게임/웹앱을 **화면 밖 전용 창**으로 띄워서 표시 (다른 창에 가려져도 보임) | `url`, `server_dir`·`server_cmd` (서버 자동 실행), `size`, `pos` |
+| `agents` | 내 PC의 AI 에이전트(Claude Code·Codex·Gemini) 관제탑 — [FOUNDRY GOD](https://github.com/actorgunmin-cmd/foundry-god) 의 `/api/state` 를 읽어 미션 구역·상태·작업 내용을 표시 | `url`, `server_dir`·`server_cmd`, `rows` |
 | `image` | 그림 한 장 | `path` |
 
-기타 설정: `language` (`ko`/`en`), `hotkey` (`ctrl+alt`, `ctrl+shift`, `win+alt` …), `start_mode`, `backlight` (0~7).
+기타 설정: `theme` (`foundry` = FOUNDRY GOD 디자인, `basic` = 단순 화면), `language` (`ko`/`en`), `hotkey` (`ctrl+alt`, `ctrl+shift`, `win+alt` …), `start_mode`, `backlight` (0~7).
 `config.json` 을 고친 뒤에는 PC를 재시작하거나 작업 스케줄러에서 `USBTempDisplay - Screen` 을 끝냈다가 다시 실행하세요.
 
 > ⚠️ 이 화면은 USB 1.1이라 **초당 2~3장** 이 한계예요. 게임 화면은 "실시간 미리보기" 정도로 생각해 주세요.
@@ -110,9 +113,13 @@ Free, open-source Windows software for cheap **3.5" USB "PC temperature" mini sc
   It installs Python (if missing), LibreHardwareMonitor + PawnIO (CPU temperature), binds Windows' built-in WinUSB driver
   to the screen (locally self-signed `.inf`, private key deleted right after signing), and registers autostart at logon.
 - **Modes / hotkeys:** `Ctrl+Alt+1` temperature dashboard, `Ctrl+Alt+2` mirror the window that was active when pressed.
-  Edit `config.json` for `window` / `app` (web game in an off-screen browser window) / `image` modes; set `"language": "en"` for English labels.
+  Edit `config.json` for `window` / `app` (web game in an off-screen browser window) / `agents` (AI agent list from FOUNDRY GOD) / `image` modes; set `"language": "en"` for English labels.
 - **Macro pad:** `program_macropad.py` programs 1189:8890 CH57x macro pads to send the hotkeys.
 - **Limits:** USB 1.1 → about 2–3 full frames per second.
 - **Uninstall:** `uninstall.bat`.
 
 License: MIT
+
+## Credits
+
+UI art in `assets/ui` comes from [FOUNDRY GOD](https://github.com/actorgunmin-cmd/foundry-god) (MIT). Fonts in `assets/fonts` (Pretendard, Galmuri11, Press Start 2P) are under the SIL Open Font License 1.1; license texts are next to the files.

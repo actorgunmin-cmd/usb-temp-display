@@ -3,6 +3,7 @@
 - Mode "temp":   CPU/GPU temperature & load, RAM, SSD, clock (sensors from LibreHardwareMonitor, with fallbacks)
 - Mode "window": mirror a window (the active one when the hotkey is pressed, or one matched by title)
 - Mode "app":    open a web app/game in its own off-screen browser window and show it on the screen
+- Mode "agents": list of running AI agents (Claude Code / Codex / Gemini) from FOUNDRY GOD's /api/state
 - Mode "image":  show a static image
 
 Global hotkeys (default Ctrl+Alt+<mode key>) switch modes; see config.json.
@@ -24,6 +25,7 @@ from datetime import datetime
 import psutil
 from PIL import Image, ImageDraw, ImageFont, ImageGrab
 
+import fg_theme
 from ax206 import AX206
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -372,13 +374,18 @@ def find_app_window():
     return hits[0] if hits else None
 
 
-def ensure_app(mode):
-    url = mode["url"]
+def ensure_server(mode):
+    url = mode.get("url", "")
     if mode.get("server_dir") and not _url_up(url) and time.time() - _launch["srv"] > 15:
         _launch["srv"] = time.time()
         subprocess.Popen(mode.get("server_cmd", ["node", "server.js"]), cwd=mode["server_dir"],
                          creationflags=subprocess.CREATE_NO_WINDOW)
         log.info("started app server in %s", mode["server_dir"])
+
+
+def ensure_app(mode):
+    url = mode["url"]
+    ensure_server(mode)
     hwnd = find_app_window()
     if hwnd:
         return hwnd
@@ -401,11 +408,51 @@ def render_app(mode):
     hwnd = ensure_app(mode)
     if not hwnd:
         return message_screen(T["starting"])
-    img = capture_window(hwnd)
-    if img is None:
-        return message_screen(T["capfail"])
     bar_h = round(mode.get("titlebar", 31) * user32.GetDpiForWindow(hwnd) / 96)  # app caption is drawn in-client
+    img = None if user32.IsIconic(hwnd) else capture_window(hwnd)
+    if img is None or img.height <= bar_h + 20:
+        # minimized or shrunk (e.g. by Win+D or a display change): put it back off-screen at its size
+        w, h = mode.get("size", [960, 671])
+        x, y = mode.get("pos", [-4000, 0])
+        user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
+        user32.SetWindowPos(hwnd, 0, x, y, w, h, 0x0010 | 0x0004)  # SWP_NOACTIVATE | SWP_NOZORDER
+        return message_screen(T["starting"])
     return fit(img.crop((0, bar_h, img.width, img.height)))
+
+
+# ---------------------------------------------------------------- agents (FOUNDRY GOD /api/state)
+_feed = {"data": None, "mode": None}
+
+
+def agents_mode(cfg):
+    """The config of the agents mode (falls back to an "app" mode that runs FOUNDRY GOD)."""
+    modes = cfg["modes"].values()
+    return (next((m for m in modes if m.get("type") == "agents"), None)
+            or next((m for m in modes if m.get("type") == "app" and m.get("url")), None))
+
+
+def agents_feed_thread(cfg):
+    """Polls the agent list in the background so neither screen ever waits on the network."""
+    mode = agents_mode(cfg)
+    if not mode:
+        return
+    base = mode.get("url", "http://127.0.0.1:3377").rstrip("/")
+    while True:
+        try:
+            with urllib.request.urlopen(base + "/api/state", timeout=2) as r:
+                _feed["data"] = json.load(r)
+        except Exception:
+            _feed["data"] = None
+            if _feed["mode"] == "agents":  # only start the server when the agents screen is wanted
+                ensure_server(mode)
+        time.sleep(mode.get("poll", 1.0))
+
+
+def render_agents(mode):
+    _feed["mode"] = "agents"
+    if CFG.get("theme", "foundry") == "foundry":
+        return fg_theme.render_agents(_feed["data"], mode.get("server_dir", ""), mode.get("rows", 5))
+    return message_screen("theme: foundry only")
 
 
 # ---------------------------------------------------------------- modes / hotkeys
@@ -448,14 +495,20 @@ def render_mode(state, cfg):
         return render_app(mode), 0.0
     if kind == "window":
         return render_window(state, mode), 0.0  # as fast as USB allows (~2-3 fps)
+    if kind == "agents":
+        return render_agents(mode), mode.get("interval", 1.0)
     if kind == "image":
         return fit(Image.open(mode["path"]).convert("RGB")), 1.0
+    _feed["mode"] = kind
+    if CFG.get("theme", "foundry") == "foundry":
+        return fg_theme.render_temp(read_sensors(), _feed["data"]), mode.get("interval", 1.0)
     return render_temp(read_sensors()), mode.get("interval", 1.0)
 
 
 def main():
     state = State(str(CFG.get("start_mode", "1")))
     threading.Thread(target=hotkey_thread, args=(CFG, state), daemon=True).start()
+    threading.Thread(target=agents_feed_thread, args=(CFG,), daemon=True).start()
     lcd = None
     while True:
         try:
@@ -470,7 +523,7 @@ def main():
         except KeyboardInterrupt:
             break
         except Exception as e:
-            log.warning("display error: %s", e)
+            log.warning("display error: %s", e, exc_info=not isinstance(e, OSError))
             try:
                 if lcd:
                     lcd.close()
